@@ -272,10 +272,32 @@ input:focus, select:focus {
             <p>Gerencie os clientes cadastrados no sistema</p>
         </div>
 
-        <button class="btn-atualizar" onclick="carregarClientes()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            Atualizar
-        </button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-atualizar" onclick="relatorioGeral()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                Relatório Geral
+            </button>
+
+            <button class="btn-atualizar" onclick="abrirModalTipo()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <rect x="7" y="10" width="3" height="8"/>
+                    <rect x="12" y="6" width="3" height="12"/>
+                    <rect x="17" y="13" width="3" height="5"/>
+                </svg>
+                Relatório por Tipo
+            </button>
+
+            <button class="btn-atualizar" onclick="carregarClientes()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                Atualizar
+            </button>
+        </div>
     </div>
 
     <div class="card">
@@ -313,7 +335,50 @@ input:focus, select:focus {
 
 </div>
 
-<!-- MODAL -->
+<!-- MODAL ESCOLHA DE TIPO -->
+<div class="modal" id="modalTipo">
+    <div class="modal-box" style="max-width:480px;">
+        <div class="modal-header">
+            <div class="icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"/>
+                    <rect x="7" y="10" width="3" height="8"/>
+                    <rect x="12" y="6" width="3" height="12"/>
+                    <rect x="17" y="13" width="3" height="5"/>
+                </svg>
+            </div>
+            <div>
+                <h2>Relatório por Tipo</h2>
+                <p>Escolha qual tipo deseja incluir no PDF</p>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+            <label style="display:flex; align-items:center; gap:10px; padding:14px; border:1.5px solid var(--border); border-radius:10px; cursor:pointer;">
+                <input type="radio" name="tipoRelatorio" value="Física" checked style="width:auto; margin:0;">
+                <span style="font-weight:600;">Pessoa Física</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; padding:14px; border:1.5px solid var(--border); border-radius:10px; cursor:pointer;">
+                <input type="radio" name="tipoRelatorio" value="Jurídica" style="width:auto; margin:0;">
+                <span style="font-weight:600;">Pessoa Jurídica</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; padding:14px; border:1.5px solid var(--border); border-radius:10px; cursor:pointer;">
+                <input type="radio" name="tipoRelatorio" value="Ambos" style="width:auto; margin:0;">
+                <span style="font-weight:600;">Ambos (Física + Jurídica)</span>
+            </label>
+        </div>
+
+        <div class="modal-actions">
+            <button class="salvar" onclick="gerarRelatorioPorTipo()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                Gerar PDF
+            </button>
+            <button class="fechar" onclick="fecharModalTipo()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR -->
 <div class="modal" id="modal">
     <div class="modal-box">
 
@@ -460,13 +525,36 @@ function formatarDataBR(iso) {
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
+/* =========================================================
+   NORMALIZAÇÃO DE TIPO (SEM ACENTO PARA COMPARAÇÃO)
+========================================================= */
+function normalizarTipo(t) {
+    const s = String(t || "")
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    if (!s) return "";
+    if (s.includes("JUR") || s === "PJ" || s === "J") return "Juridica";
+    if (s.includes("FIS") || s === "PF" || s === "F") return "Fisica";
+    return s;
+}
+
+/* Exibição com acento correto */
+function tipoExibicao(t) {
+    const n = normalizarTipo(t);
+    if (n === "Fisica") return "Física";
+    if (n === "Juridica") return "Jurídica";
+    return n;
+}
+
 /* LABEL CONDICIONAL DO MODAL */
 function atualizarLabelDataModal(tipo) {
     const label = document.getElementById("editLabelData");
     const input = document.getElementById("editDataNascimento");
     const hoje = new Date().toISOString().split("T")[0];
     input.max = hoje;
-    if (tipo === "Jurídica") {
+    if (normalizarTipo(tipo) === "Juridica") {
         label.textContent = "Data de Abertura / Situação Cadastral";
     } else {
         label.textContent = "Data de Nascimento";
@@ -507,14 +595,14 @@ editCep.addEventListener("input", e => {
 });
 
 /* =========================================================
-   BUSCA CNPJ — PREENCHE AUTOMATICAMENTE (SOBRESCREVENDO)
+   BUSCA CNPJ — PREENCHE AUTOMATICAMENTE
 ========================================================= */
 async function buscarCnpjEdicao(cnpj) {
     const limpo = cnpj.replace(/\D/g, "");
     if (limpo.length !== 14) return;
 
-    const tipo = document.getElementById("editTipo").value;
-    if (tipo !== "Jurídica") return;
+    const tipo = normalizarTipo(document.getElementById("editTipo").value);
+    if (tipo !== "Juridica") return;
 
     try {
         const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${limpo}`);
@@ -548,14 +636,14 @@ async function buscarCnpjEdicao(cnpj) {
 
 const editCpfCnpj = document.getElementById("editCpfCnpj");
 editCpfCnpj.addEventListener("input", e => {
-    const tipo = document.getElementById("editTipo").value;
-    if (tipo === "Jurídica") e.target.value = mascaraCnpj(e.target.value);
-    else if (tipo === "Física") e.target.value = mascaraCpf(e.target.value);
+    const tipo = normalizarTipo(document.getElementById("editTipo").value);
+    if (tipo === "Juridica") e.target.value = mascaraCnpj(e.target.value);
+    else if (tipo === "Fisica") e.target.value = mascaraCpf(e.target.value);
 });
 editCpfCnpj.addEventListener("blur", () => buscarCnpjEdicao(editCpfCnpj.value));
 editCpfCnpj.addEventListener("input", e => {
-    const tipo = document.getElementById("editTipo").value;
-    if (tipo === "Jurídica" && e.target.value.replace(/\D/g, "").length === 14) {
+    const tipo = normalizarTipo(document.getElementById("editTipo").value);
+    if (tipo === "Juridica" && e.target.value.replace(/\D/g, "").length === 14) {
         buscarCnpjEdicao(e.target.value);
     }
 });
@@ -565,7 +653,7 @@ document.getElementById("editTelefone").addEventListener("input", e => {
 });
 
 /* =========================================================
-   RESTANTE
+   CRUD
 ========================================================= */
 async function carregarClientes() {
     try {
@@ -595,11 +683,12 @@ function mostrarClientes(lista) {
 
     lista.forEach(function(c) {
         const tr = document.createElement("tr");
-        const tipoClass = c.tipo === "Jurídica" ? "juridica" : "";
+        const tipoNorm = normalizarTipo(c.tipo);
+        const tipoClass = tipoNorm === "Juridica" ? "juridica" : "";
 
         tr.innerHTML = `
             <td><span class="nome">${esc(c.nome)}</span></td>
-            <td><span class="tipo-tag ${tipoClass}">${esc(c.tipo)}</span></td>
+            <td><span class="tipo-tag ${tipoClass}">${esc(tipoExibicao(c.tipo) || c.tipo)}</span></td>
             <td>${esc(c.cidade)}/${esc(c.uf)}</td>
             <td>${esc(c.cpfCnpj)}</td>
             <td>${esc(c.telefone)}</td>
@@ -652,7 +741,7 @@ function editar(id) {
 
     document.getElementById("editId").value = c.id;
     document.getElementById("editNome").value = c.nome;
-    document.getElementById("editTipo").value = c.tipo;
+    document.getElementById("editTipo").value = tipoExibicao(c.tipo) || c.tipo;
     document.getElementById("editNomeFantasia").value = c.nomeFantasia;
     document.getElementById("editCidade").value = c.cidade;
     document.getElementById("editUf").value = c.uf;
@@ -725,6 +814,9 @@ async function excluir(id) {
     }
 }
 
+/* =========================================================
+   PDF INDIVIDUAL
+========================================================= */
 function gerarPDF(id) {
     const c = clientes.find(x => String(x.id) === String(id));
     if (!c) {
@@ -797,14 +889,14 @@ function gerarPDF(id) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.setTextColor(15, 23, 42);
-    doc.text(String(c.tipo || "—").toUpperCase(), MARGIN, y + 5);
+    doc.text(String(tipoExibicao(c.tipo) || "—").toUpperCase(), MARGIN, y + 5);
     doc.text(String(c.cpfCnpj || "—").toUpperCase(), MARGIN + 80, y + 5);
     y += 12;
 
     if (c.nomeFantasia) campo("NOME FANTASIA", c.nomeFantasia);
     if (c.ieRg) campo("IE / RG", c.ieRg);
     if (c.dataNascimento) {
-        const labelData = c.tipo === "Jurídica" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
+        const labelData = normalizarTipo(c.tipo) === "Juridica" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
         campo(labelData, formatarDataBR(c.dataNascimento));
     }
     y += 3;
@@ -864,26 +956,29 @@ function gerarPDF(id) {
     doc.save(nomeArquivo);
 }
 
+/* =========================================================
+   WHATSAPP INDIVIDUAL
+========================================================= */
 function whatsapp(id) {
     const c = clientes.find(x => String(x.id) === String(id));
     if (!c) return;
 
-    let telefone = c.telefone.replace(/\D/g, "");
+    let telefone = String(c.telefone || "").replace(/\D/g, "");
     if (telefone) telefone = "55" + telefone;
 
-    const labelData = c.tipo === "Jurídica" ? "Data de abertura" : "Data de nascimento";
+    const labelData = normalizarTipo(c.tipo) === "Juridica" ? "Data de abertura" : "Data de nascimento";
 
     const mensagem = `Cadastro do cliente:
 
 Nome: ${c.nome}
-Tipo: ${c.tipo}
-Nome fantasia: ${c.nomeFantasia}
+Tipo: ${tipoExibicao(c.tipo)}
+Nome fantasia: ${c.nomeFantasia || "—"}
 Cidade: ${c.cidade}/${c.uf}
 Endereço: ${c.endereco}, ${c.numero}
 CEP: ${c.cep}
 Bairro: ${c.bairro}
 CPF/CNPJ: ${c.cpfCnpj}
-IE/RG: ${c.ieRg}
+IE/RG: ${c.ieRg || "—"}
 ${labelData}: ${c.dataNascimento ? formatarDataBR(c.dataNascimento) : "—"}
 Telefone: ${c.telefone}
 E-mail: ${c.email}`;
@@ -895,6 +990,9 @@ E-mail: ${c.email}`;
     window.open(url, "_blank");
 }
 
+/* =========================================================
+   FECHAR MODAIS
+========================================================= */
 function fecharModal() {
     document.getElementById("modal").style.display = "none";
     document.body.style.overflow = "";
@@ -903,10 +1001,264 @@ function fecharModal() {
 document.getElementById("modal").addEventListener("click", function(e) {
     if (e.target === this) fecharModal();
 });
-document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape") fecharModal();
+
+function fecharModalTipo() {
+    document.getElementById("modalTipo").style.display = "none";
+    document.body.style.overflow = "";
+}
+
+document.getElementById("modalTipo").addEventListener("click", function(e) {
+    if (e.target === this) fecharModalTipo();
 });
 
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        fecharModal();
+        fecharModalTipo();
+    }
+});
+
+/* =========================================================
+   RELATÓRIO GERAL — FICHA COMPLETA DE CADA CLIENTE
+========================================================= */
+function relatorioGeral() {
+    if (!clientes.length) {
+        alert("Nenhum cliente cadastrado para gerar o relatório.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    if (!jsPDF) { alert("Biblioteca jsPDF não carregada."); return; }
+
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const PAGE_W = 210, MARGIN = 20;
+    let y = 25;
+
+    function desenharCabecalho() {
+        doc.setFillColor(15, 23, 42); doc.rect(0, 0, PAGE_W, 32, "F");
+        doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18);
+        doc.text("RELATÓRIO GERAL DE CLIENTES", PAGE_W / 2, 18, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(180, 190, 210);
+        doc.text("TOTAL: " + clientes.length + " CLIENTE(S)", PAGE_W / 2, 25, { align: "center" });
+    }
+
+    desenharCabecalho();
+    y = 45;
+
+    function campoLinha(label, valor) {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139);
+        doc.text(label, MARGIN, y);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(15, 23, 42);
+        const texto = String(valor || "—").toUpperCase();
+        const linhas = doc.splitTextToSize(texto, PAGE_W - MARGIN * 2);
+        linhas.forEach((l, i) => doc.text(l, MARGIN, y + 4.5 + (i * 4.5)));
+        y += 9 + (linhas.length - 1) * 4.5;
+    }
+
+    function campoDuplo(label1, valor1, label2, valor2) {
+        const meio = PAGE_W / 2;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(100, 116, 139);
+        doc.text(label1, MARGIN, y);
+        if (label2) doc.text(label2, meio, y);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(15, 23, 42);
+        doc.text(String(valor1 || "—").toUpperCase(), MARGIN, y + 4.5);
+        if (label2) doc.text(String(valor2 || "—").toUpperCase(), meio, y + 4.5);
+        y += 10;
+    }
+
+    clientes.forEach((c, idx) => {
+        if (y > 245) { doc.addPage(); desenharCabecalho(); y = 45; }
+
+        doc.setFillColor(241, 245, 249);
+        doc.rect(MARGIN, y - 6, PAGE_W - MARGIN * 2, 9, "F");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+        doc.text((idx + 1) + ". " + String(c.nome || "—").toUpperCase(), MARGIN + 3, y);
+        y += 12;
+
+        const tipoNorm = normalizarTipo(c.tipo);
+        campoDuplo("TIPO", tipoExibicao(c.tipo), "CPF / CNPJ", c.cpfCnpj);
+        if (c.nomeFantasia) campoLinha("NOME FANTASIA", c.nomeFantasia);
+        if (c.ieRg) campoLinha("INSCRIÇÃO ESTADUAL / RG", c.ieRg);
+        if (c.dataNascimento) {
+            const lbl = tipoNorm === "Juridica" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
+            campoLinha(lbl, formatarDataBR(c.dataNascimento));
+        }
+        campoDuplo("CEP", c.cep, "BAIRRO", c.bairro);
+        if (c.endereco) {
+            const num = c.numero ? `, ${c.numero}` : "";
+            campoLinha("ENDEREÇO", c.endereco + num);
+        }
+        if (c.complemento) campoLinha("COMPLEMENTO", c.complemento);
+        campoDuplo("CIDADE", c.cidade, "UF", c.uf);
+        campoDuplo("TELEFONE", c.telefone, "E-MAIL", (c.email || "").toLowerCase());
+
+        if (idx < clientes.length - 1) {
+            doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.2);
+            doc.line(MARGIN, y - 2, PAGE_W - MARGIN, y - 2);
+            y += 6;
+        }
+    });
+
+    const totalPaginas = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= totalPaginas; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3);
+        doc.line(MARGIN, 285, PAGE_W - MARGIN, 285);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+        doc.text("GERADO EM: " + new Date().toLocaleString("pt-BR"), MARGIN, 290);
+        doc.text("PÁGINA " + p + " DE " + totalPaginas, PAGE_W - MARGIN, 290, { align: "right" });
+    }
+
+    doc.save("Relatorio_Geral_Clientes.pdf");
+}
+
+/* =========================================================
+   MODAL DE ESCOLHA DO TIPO
+========================================================= */
+function abrirModalTipo() {
+    if (!clientes.length) {
+        alert("Nenhum cliente cadastrado para gerar o relatório.");
+        return;
+    }
+    document.getElementById("modalTipo").style.display = "block";
+    document.body.style.overflow = "hidden";
+}
+
+/* =========================================================
+   RELATÓRIO POR TIPO
+========================================================= */
+function gerarRelatorioPorTipo() {
+    const escolha = document.querySelector('input[name="tipoRelatorio"]:checked').value;
+
+    const { jsPDF } = window.jspdf;
+    if (!jsPDF) { alert("Biblioteca jsPDF não carregada."); return; }
+
+    const fisica = clientes.filter(c => normalizarTipo(c.tipo) === "Fisica");
+    const juridica = clientes.filter(c => normalizarTipo(c.tipo) === "Juridica");
+
+    if (escolha === "Física" && !fisica.length) {
+        alert("Nenhum cliente Pessoa Física cadastrado.");
+        return;
+    }
+    if (escolha === "Jurídica" && !juridica.length) {
+        alert("Nenhum cliente Pessoa Jurídica cadastrado.");
+        return;
+    }
+
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const PAGE_W = 210, MARGIN = 20;
+    let y = 25;
+
+    let titulo = "RELATÓRIO DE CLIENTES POR TIPO";
+    let subtitulo = "";
+    let incluirFisica = false, incluirJuridica = false;
+
+    if (escolha === "Física") {
+        subtitulo = "PESSOA FÍSICA: " + fisica.length;
+        incluirFisica = true;
+    } else if (escolha === "Jurídica") {
+        subtitulo = "PESSOA JURÍDICA: " + juridica.length;
+        incluirJuridica = true;
+    } else {
+        subtitulo = "PESSOA FÍSICA: " + fisica.length + "  |  PESSOA JURÍDICA: " + juridica.length;
+        incluirFisica = true;
+        incluirJuridica = true;
+    }
+
+    function desenharCabecalho() {
+        doc.setFillColor(15, 23, 42); doc.rect(0, 0, PAGE_W, 32, "F");
+        doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18);
+        doc.text(titulo, PAGE_W / 2, 18, { align: "center" });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(180, 190, 210);
+        doc.text(subtitulo, PAGE_W / 2, 25, { align: "center" });
+    }
+
+    desenharCabecalho();
+    y = 45;
+
+    const COLS = [
+        { label: "NOME / RAZÃO SOCIAL", x: MARGIN, w: 75 },
+        { label: "CIDADE/UF", x: MARGIN + 77, w: 35 },
+        { label: "CPF/CNPJ", x: MARGIN + 114, w: 35 },
+        { label: "TELEFONE", x: MARGIN + 151, w: 30 }
+    ];
+
+    function cabecalhoTabela() {
+        doc.setFillColor(241, 245, 249);
+        doc.rect(MARGIN, y - 6, PAGE_W - MARGIN * 2, 8, "F");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+        COLS.forEach(col => doc.text(col.label, col.x, y));
+        y += 8;
+    }
+
+    function secao(tituloSecao, cor) {
+        if (y > 255) { doc.addPage(); desenharCabecalho(); y = 45; }
+        doc.setFillColor(cor[0], cor[1], cor[2]);
+        doc.rect(MARGIN, y - 6, PAGE_W - MARGIN * 2, 9, "F");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(255, 255, 255);
+        doc.text(tituloSecao, MARGIN + 3, y);
+        y += 12;
+        cabecalhoTabela();
+    }
+
+    function linhas(lista) {
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+        if (!lista.length) {
+            doc.setTextColor(148, 163, 184);
+            doc.text("Nenhum cliente neste tipo.", MARGIN, y);
+            y += 12;
+            return;
+        }
+        lista.forEach((c, i) => {
+            if (y > 270) {
+                doc.addPage(); desenharCabecalho(); y = 45;
+                cabecalhoTabela();
+                doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(15, 23, 42);
+            }
+            if (i % 2 === 0) {
+                doc.setFillColor(248, 250, 252);
+                doc.rect(MARGIN, y - 5, PAGE_W - MARGIN * 2, 7, "F");
+            }
+            doc.text(String(c.nome || "—").toUpperCase(), COLS[0].x, y);
+            doc.text((c.cidade || "—") + "/" + (c.uf || "—"), COLS[1].x, y);
+            doc.text(String(c.cpfCnpj || "—"), COLS[2].x, y);
+            doc.text(String(c.telefone || "—"), COLS[3].x, y);
+            y += 7;
+        });
+    }
+
+    if (incluirFisica) {
+        secao("PESSOA FÍSICA (" + fisica.length + ")", [79, 70, 229]);
+        linhas(fisica);
+        if (incluirJuridica) y += 8;
+    }
+
+    if (incluirJuridica) {
+        secao("PESSOA JURÍDICA (" + juridica.length + ")", [180, 83, 9]);
+        linhas(juridica);
+    }
+
+    const totalPaginas = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= totalPaginas; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3);
+        doc.line(MARGIN, 285, PAGE_W - MARGIN, 285);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+        doc.text("GERADO EM: " + new Date().toLocaleString("pt-BR"), MARGIN, 290);
+        doc.text("PÁGINA " + p + " DE " + totalPaginas, PAGE_W - MARGIN, 290, { align: "right" });
+    }
+
+    const nomeArq = escolha === "Ambos"
+        ? "Relatorio_Clientes_Fisica_Juridica.pdf"
+        : "Relatorio_Clientes_" + escolha + ".pdf";
+    doc.save(nomeArq);
+
+    fecharModalTipo();
+}
+
+/* =========================================================
+   INICIAR
+========================================================= */
 carregarClientes();
 </script>
 
