@@ -42,6 +42,122 @@ body {
 
 .container { max-width: 1240px; margin: 0 auto; }
 
+/* =========================================================
+   TELA DE LOGIN
+========================================================= */
+#telaLogin {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    padding: 20px; z-index: 1000;
+    background: var(--bg);
+    background-image: var(--bg-decor);
+}
+
+.login-box {
+    width: 100%; max-width: 420px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 40px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    animation: slideUp .4s ease;
+}
+
+.login-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, #0f172a, #334155);
+    border-radius: 16px;
+    display: grid; place-items: center;
+    color: white; margin: 0 auto 20px;
+}
+
+.login-box h1 {
+    font-size: 24px; font-weight: 800;
+    text-align: center; margin-bottom: 8px;
+    letter-spacing: -.02em;
+}
+
+.login-box p {
+    text-align: center; color: var(--text-soft);
+    font-size: 14px; margin-bottom: 28px;
+}
+
+.login-campo { display: flex; flex-direction: column; margin-bottom: 16px; }
+
+.login-campo label {
+    font-weight: 600; font-size: 13px;
+    margin-bottom: 8px; color: var(--text);
+}
+
+.login-campo input {
+    width: 100%; padding: 13px 16px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 14px; font-family: inherit; background: #fbfcfe;
+    transition: all .2s; outline: none;
+}
+
+.login-campo input:focus {
+    border-color: var(--primary); background: var(--surface);
+    box-shadow: 0 0 0 4px rgba(15,23,42,.06);
+}
+
+.login-erro {
+    background: #fef2f2; color: #dc2626;
+    padding: 12px 14px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 16px;
+    border: 1px solid #fecaca;
+    display: none;
+}
+
+.login-erro.ativo { display: block; }
+
+.btn-login {
+    width: 100%; padding: 15px;
+    background: var(--primary); color: white;
+    border: none; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700; font-family: inherit;
+    cursor: pointer; transition: all .2s;
+    letter-spacing: .04em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 6px 20px rgba(15,23,42,.18);
+}
+
+.btn-login:hover {
+    background: #1e293b; transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(15,23,42,.25);
+}
+
+.btn-login:disabled {
+    opacity: .7; cursor: wait;
+    animation: none;
+}
+
+.btn-login::after {
+    content: "";
+    display: none;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+.btn-login.carregando { pointer-events: none; }
+.btn-login.carregando svg { display: none; }
+.btn-login.carregando::after { display: inline-block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   APP (escondido até login)
+========================================================= */
+#app { display: none; }
+
 .topo {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
@@ -60,6 +176,8 @@ body {
 
 .topo-left p { color: var(--text-soft); font-size: 14px; }
 
+.topo-acoes { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
 .btn-atualizar {
     display: inline-flex; align-items: center; gap: 8px;
     background: var(--surface); color: var(--text);
@@ -76,6 +194,140 @@ body {
 
 .btn-atualizar svg { width: 16px; height: 16px; }
 
+.btn-sair {
+    background: #fef2f2; color: #dc2626; border-color: #fecaca;
+}
+.btn-sair:hover {
+    background: #fee2e2; border-color: #fca5a5;
+}
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    color: white;
+}
+
+.stat-icon.total { background: linear-gradient(135deg, #0f172a, #334155); }
+.stat-icon.pf { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+.stat-icon.pj { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.stat-icon.mes { background: linear-gradient(135deg, #10b981, #059669); }
+
+.stat-info h3 {
+    font-size: 12px; font-weight: 700;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+}
+
+.stat-info .numero {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: var(--text);
+    line-height: 1;
+}
+
+/* Gráficos */
+.graficos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.grafico-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.grafico-card h3 {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+}
+
+.grafico-card h3 svg {
+    width: 18px; height: 18px; color: var(--text-soft);
+}
+
+.barra-item {
+    margin-bottom: 14px;
+}
+
+.barra-label {
+    display: flex; justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.barra-label .qtd {
+    color: var(--text-soft);
+    font-weight: 700;
+}
+
+.barra-track {
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.barra-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width .8s cubic-bezier(.4, 0, .2, 1);
+}
+
+.barra-fill.pf { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+.barra-fill.pj { background: linear-gradient(90deg, #f59e0b, #ea580c); }
+.barra-fill.cidade { background: linear-gradient(90deg, #10b981, #059669); }
+.barra-fill.mes { background: linear-gradient(90deg, #0ea5e9, #0284c7); }
+
+.sem-dados {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+/* =========================================================
+   TABELA
+========================================================= */
 .card {
     background: var(--surface); border-radius: var(--radius);
     padding: 28px; box-shadow: var(--shadow-lg);
@@ -162,6 +414,9 @@ body {
 .vazio svg { width: 48px; height: 48px; opacity: .3; margin-bottom: 16px; }
 .vazio p { font-size: 15px; }
 
+/* =========================================================
+   MODAIS
+========================================================= */
 .modal {
     display: none; position: fixed; inset: 0;
     background: rgba(15,23,42,.55); backdrop-filter: blur(4px);
@@ -176,11 +431,6 @@ body {
     background: var(--surface); padding: 36px;
     border-radius: var(--radius); box-shadow: var(--shadow-lg);
     animation: slideUp .3s ease;
-}
-
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
 }
 
 .modal-header {
@@ -216,9 +466,7 @@ input, select {
 }
 
 input[type="date"] { text-transform: none; }
-
 input:hover, select:hover { border-color: #d1d9e6; }
-
 input:focus, select:focus {
     border-color: var(--primary); background: var(--surface);
     box-shadow: 0 0 0 4px rgba(15,23,42,.06);
@@ -248,6 +496,13 @@ input:focus, select:focus {
 }
 .fechar:hover { background: #f8fafc; border-color: #cbd5e1; }
 
+/* =========================================================
+   RESPONSIVO
+========================================================= */
+@media (max-width: 900px) {
+    .graficos { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 720px) {
     body { padding: 20px 14px; }
     .topo-left h1 { font-size: 24px; }
@@ -258,81 +513,233 @@ input:focus, select:focus {
     .modal-box { padding: 24px; }
     .modal-actions { flex-direction: column; }
     .fechar { width: 100%; }
+    .login-box { padding: 28px; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
-
-    <div class="topo">
-        <div class="topo-left">
-            <h1>Painel <span>Administrativo</span></h1>
-            <p>Gerencie os clientes cadastrados no sistema</p>
+<!-- =========================================================
+     TELA DE LOGIN
+========================================================= -->
+<div id="telaLogin">
+    <div class="login-box">
+        <div class="login-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
         </div>
+        <h1>Acesso Restrito</h1>
+        <p>Informe suas credenciais para continuar</p>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn-atualizar" onclick="relatorioGeral()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="16" y1="13" x2="8" y2="13"/>
-                    <line x1="16" y1="17" x2="8" y2="17"/>
-                </svg>
-                Relatório Geral
-            </button>
+        <div class="login-erro" id="loginErro"></div>
 
-            <button class="btn-atualizar" onclick="abrirModalTipo()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 3v18h18"/>
-                    <rect x="7" y="10" width="3" height="8"/>
-                    <rect x="12" y="6" width="3" height="12"/>
-                    <rect x="17" y="13" width="3" height="5"/>
-                </svg>
-                Relatório por Tipo
-            </button>
-
-            <button class="btn-atualizar" onclick="carregarClientes()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                Atualizar
-            </button>
-        </div>
-    </div>
-
-    <div class="card">
-
-        <div class="card-toolbar">
-            <div class="search-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input class="pesquisa" id="pesquisa" placeholder="Pesquisar por nome, CPF, cidade..." oninput="filtrar()">
+        <form onsubmit="event.preventDefault(); fazerLogin();">
+            <div class="login-campo">
+                <label>E-mail</label>
+                <input type="email" id="loginEmail" placeholder="admin@exemplo.com" required autocomplete="username">
             </div>
-            <span class="contador" id="contador">0 clientes</span>
+            <div class="login-campo">
+                <label>Senha</label>
+                <input type="password" id="loginSenha" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn-login" id="btnLogin">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/>
+                    <line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+                Entrar
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     APP (painel admin)
+========================================================= -->
+<div id="app">
+    <div class="container">
+
+        <div class="topo">
+            <div class="topo-left">
+                <h1>Painel <span>Administrativo</span></h1>
+                <p>Gerencie os clientes cadastrados no sistema</p>
+            </div>
+
+            <div class="topo-acoes">
+                <button class="btn-atualizar" onclick="relatorioGeral()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    Relatório Geral
+                </button>
+
+                <button class="btn-atualizar" onclick="abrirModalTipo()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/>
+                        <rect x="7" y="10" width="3" height="8"/>
+                        <rect x="12" y="6" width="3" height="12"/>
+                        <rect x="17" y="13" width="3" height="5"/>
+                    </svg>
+                    Relatório por Tipo
+                </button>
+
+                <button class="btn-atualizar" onclick="carregarClientes()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    Atualizar
+                </button>
+
+                <button class="btn-atualizar btn-sair" onclick="sair()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Sair
+                </button>
+            </div>
         </div>
 
-        <div class="tabela-wrapper">
-            <table class="tabela">
-                <thead>
-                    <tr>
-                        <th>Nome</th>
-                        <th>Tipo</th>
-                        <th>Cidade</th>
-                        <th>CPF/CNPJ</th>
-                        <th>Telefone</th>
-                        <th style="text-align:right">Ações</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelaClientes"></tbody>
-            </table>
+        <!-- DASHBOARD -->
+        <div class="dashboard" id="dashboard">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <h3>Total de Clientes</h3>
+                    <div class="numero" id="statTotal">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon pf">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <h3>Pessoa Física</h3>
+                    <div class="numero" id="statPF">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon pj">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                        <path d="M9 22v-4h6v4"/>
+                        <path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <h3>Pessoa Jurídica</h3>
+                    <div class="numero" id="statPJ">0</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon mes">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <h3>Cadastros este mês</h3>
+                    <div class="numero" id="statMes">0</div>
+                </div>
+            </div>
         </div>
 
-        <div class="vazio" id="vazio" style="display:none">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <p>Nenhum cliente encontrado</p>
+        <!-- GRÁFICOS -->
+        <div class="graficos">
+            <div class="grafico-card">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                        <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                    </svg>
+                    Por tipo
+                </h3>
+                <div id="graficoPorTipo"></div>
+            </div>
+
+            <div class="grafico-card">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                    Top cidades
+                </h3>
+                <div id="graficoPorCidade"></div>
+            </div>
+        </div>
+
+        <div class="grafico-card" style="margin-bottom:24px;">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                Cadastros por mês (últimos 6 meses)
+            </h3>
+            <div id="graficoPorMes"></div>
+        </div>
+
+        <!-- TABELA -->
+        <div class="card">
+
+            <div class="card-toolbar">
+                <div class="search-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input class="pesquisa" id="pesquisa" placeholder="Pesquisar por nome, CPF, cidade..." oninput="filtrar()">
+                </div>
+                <span class="contador" id="contador">0 clientes</span>
+            </div>
+
+            <div class="tabela-wrapper">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Cidade</th>
+                            <th>CPF/CNPJ</th>
+                            <th>Telefone</th>
+                            <th style="text-align:right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaClientes"></tbody>
+                </table>
+            </div>
+
+            <div class="vazio" id="vazio" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <p>Nenhum cliente encontrado</p>
+            </div>
+
         </div>
 
     </div>
-
 </div>
 
 <!-- MODAL ESCOLHA DE TIPO -->
@@ -490,6 +897,60 @@ const URL_API = "https://script.google.com/macros/s/AKfycbxTvEztA7S67jYCbdD8RtIr
 let clientes = [];
 
 /* =========================================================
+   LOGIN
+========================================================= */
+function verificarSessao() {
+    const token = sessionStorage.getItem("admin_token");
+    if (token) {
+        mostrarApp();
+    } else {
+        document.getElementById("telaLogin").style.display = "grid";
+        document.getElementById("app").style.display = "none";
+    }
+}
+
+async function fazerLogin() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const senha = document.getElementById("loginSenha").value;
+    const btn = document.getElementById("btnLogin");
+    const erro = document.getElementById("loginErro");
+
+    erro.classList.remove("ativo");
+    btn.classList.add("carregando");
+
+    try {
+        const resp = await fetch(URL_API + "?acao=login&email=" + encodeURIComponent(email) + "&senha=" + encodeURIComponent(senha));
+        const dados = await resp.json();
+
+        if (!dados.sucesso) {
+            throw new Error(dados.erro || "E-mail ou senha inválidos.");
+        }
+
+        sessionStorage.setItem("admin_token", dados.token);
+        sessionStorage.setItem("admin_email", email);
+        mostrarApp();
+    } catch (e) {
+        erro.textContent = e.message;
+        erro.classList.add("ativo");
+    } finally {
+        btn.classList.remove("carregando");
+    }
+}
+
+function mostrarApp() {
+    document.getElementById("telaLogin").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    carregarClientes();
+}
+
+function sair() {
+    if (!confirm("Deseja realmente sair do painel?")) return;
+    sessionStorage.removeItem("admin_token");
+    sessionStorage.removeItem("admin_email");
+    location.reload();
+}
+
+/* =========================================================
    MÁSCARAS
 ========================================================= */
 function mascaraCep(v) {
@@ -517,7 +978,6 @@ function mascaraTelefone(v) {
     return v.replace(/^(\d{2})(\d{5})(\d)/, "($1) $2-$3");
 }
 
-/* FORMATAÇÃO DE DATA */
 function formatarDataBR(iso) {
     if (!iso) return "";
     const partes = String(iso).split("-");
@@ -525,9 +985,6 @@ function formatarDataBR(iso) {
     return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
-/* =========================================================
-   NORMALIZAÇÃO DE TIPO (SEM ACENTO PARA COMPARAÇÃO)
-========================================================= */
 function normalizarTipo(t) {
     const s = String(t || "")
         .toUpperCase()
@@ -540,7 +997,6 @@ function normalizarTipo(t) {
     return s;
 }
 
-/* Exibição com acento correto */
 function tipoExibicao(t) {
     const n = normalizarTipo(t);
     if (n === "Fisica") return "Física";
@@ -548,7 +1004,6 @@ function tipoExibicao(t) {
     return n;
 }
 
-/* LABEL CONDICIONAL DO MODAL */
 function atualizarLabelDataModal(tipo) {
     const label = document.getElementById("editLabelData");
     const input = document.getElementById("editDataNascimento");
@@ -566,7 +1021,7 @@ document.getElementById("editTipo").addEventListener("change", (e) => {
 });
 
 /* =========================================================
-   BUSCA CEP (ViaCEP) — modal edição
+   BUSCA CEP
 ========================================================= */
 async function buscarCepEdicao(cep) {
     const limpo = cep.replace(/\D/g, "");
@@ -595,7 +1050,7 @@ editCep.addEventListener("input", e => {
 });
 
 /* =========================================================
-   BUSCA CNPJ — PREENCHE AUTOMATICAMENTE
+   BUSCA CNPJ
 ========================================================= */
 async function buscarCnpjEdicao(cnpj) {
     const limpo = cnpj.replace(/\D/g, "");
@@ -662,11 +1117,138 @@ async function carregarClientes() {
         if (!dados.sucesso) throw new Error(dados.erro);
         clientes = dados.clientes;
         mostrarClientes(clientes);
+        atualizarDashboard();
     } catch(erro) {
         alert("Erro ao carregar clientes:\n\n" + erro.message);
     }
 }
 
+/* =========================================================
+   DASHBOARD
+========================================================= */
+function atualizarDashboard() {
+    // Totais
+    const total = clientes.length;
+    const pf = clientes.filter(c => normalizarTipo(c.tipo) === "Fisica").length;
+    const pj = clientes.filter(c => normalizarTipo(c.tipo) === "Juridica").length;
+
+    // Cadastros do mês atual
+    const agora = new Date();
+    const mesAtual = agora.getMonth();
+    const anoAtual = agora.getFullYear();
+    const doMes = clientes.filter(c => {
+        if (!c.data) return false;
+        // c.data está em dd/MM/yyyy HH:mm
+        const partes = c.data.split("/");
+        if (partes.length < 3) return false;
+        const dia = parseInt(partes[0]);
+        const mes = parseInt(partes[1]) - 1;
+        const ano = parseInt(partes[2].substring(0, 4));
+        return mes === mesAtual && ano === anoAtual;
+    }).length;
+
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statPF").textContent = pf;
+    document.getElementById("statPJ").textContent = pj;
+    document.getElementById("statMes").textContent = doMes;
+
+    // Gráfico por tipo
+    const graficoPorTipo = document.getElementById("graficoPorTipo");
+    if (total === 0) {
+        graficoPorTipo.innerHTML = '<div class="sem-dados">Sem dados ainda</div>';
+    } else {
+        const percPF = Math.round((pf / total) * 100);
+        const percPJ = Math.round((pj / total) * 100);
+        graficoPorTipo.innerHTML = `
+            <div class="barra-item">
+                <div class="barra-label">
+                    <span>Pessoa Física</span>
+                    <span class="qtd">${pf} (${percPF}%)</span>
+                </div>
+                <div class="barra-track"><div class="barra-fill pf" style="width:${percPF}%"></div></div>
+            </div>
+            <div class="barra-item">
+                <div class="barra-label">
+                    <span>Pessoa Jurídica</span>
+                    <span class="qtd">${pj} (${percPJ}%)</span>
+                </div>
+                <div class="barra-track"><div class="barra-fill pj" style="width:${percPJ}%"></div></div>
+            </div>
+        `;
+    }
+
+    // Gráfico por cidade (top 5)
+    const porCidade = {};
+    clientes.forEach(c => {
+        const cidade = String(c.cidade || "—").toUpperCase().trim();
+        if (!cidade) return;
+        porCidade[cidade] = (porCidade[cidade] || 0) + 1;
+    });
+    const cidadesOrdenadas = Object.entries(porCidade)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+    const graficoPorCidade = document.getElementById("graficoPorCidade");
+    if (cidadesOrdenadas.length === 0) {
+        graficoPorCidade.innerHTML = '<div class="sem-dados">Sem dados ainda</div>';
+    } else {
+        const maxCidade = cidadesOrdenadas[0][1];
+        graficoPorCidade.innerHTML = cidadesOrdenadas.map(([cidade, qtd]) => {
+            const perc = Math.round((qtd / maxCidade) * 100);
+            return `
+                <div class="barra-item">
+                    <div class="barra-label">
+                        <span>${cidade}</span>
+                        <span class="qtd">${qtd}</span>
+                    </div>
+                    <div class="barra-track"><div class="barra-fill cidade" style="width:${perc}%"></div></div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    // Gráfico por mês (últimos 6 meses)
+    const meses = [];
+    const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(agora.getFullYear(), agora.getMonth() - i, 1);
+        meses.push({
+            label: nomesMeses[d.getMonth()] + "/" + String(d.getFullYear()).slice(-2),
+            mes: d.getMonth(),
+            ano: d.getFullYear(),
+            qtd: 0
+        });
+    }
+
+    clientes.forEach(c => {
+        if (!c.data) return;
+        const partes = c.data.split("/");
+        if (partes.length < 3) return;
+        const mes = parseInt(partes[1]) - 1;
+        const ano = parseInt(partes[2].substring(0, 4));
+        const mesObj = meses.find(m => m.mes === mes && m.ano === ano);
+        if (mesObj) mesObj.qtd++;
+    });
+
+    const maxMes = Math.max(...meses.map(m => m.qtd), 1);
+    const graficoPorMes = document.getElementById("graficoPorMes");
+    graficoPorMes.innerHTML = meses.map(m => {
+        const perc = Math.round((m.qtd / maxMes) * 100);
+        return `
+            <div class="barra-item">
+                <div class="barra-label">
+                    <span>${m.label}</span>
+                    <span class="qtd">${m.qtd}</span>
+                </div>
+                <div class="barra-track"><div class="barra-fill mes" style="width:${perc}%"></div></div>
+            </div>
+        `;
+    }).join("");
+}
+
+/* =========================================================
+   TABELA
+========================================================= */
 function mostrarClientes(lista) {
     const tabela = document.getElementById("tabelaClientes");
     const vazio = document.getElementById("vazio");
@@ -850,6 +1432,23 @@ function gerarPDF(id) {
 
     y = 45;
 
+    if (c.data) {
+        doc.setFillColor(240, 253, 244);
+        doc.roundedRect(MARGIN, y - 5, PAGE_W - MARGIN * 2, 14, 2, 2, "F");
+        doc.setDrawColor(16, 185, 129);
+        doc.setLineWidth(0.5);
+        doc.roundedRect(MARGIN, y - 5, PAGE_W - MARGIN * 2, 14, 2, 2, "S");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(5, 150, 105);
+        doc.text("DATA DO CADASTRO:", MARGIN + 5, y + 4);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(15, 23, 42);
+        doc.text(String(c.data), MARGIN + 50, y + 4);
+        y += 18;
+    }
+
     function secao(titulo) {
         doc.setTextColor(15, 23, 42);
         doc.setFont("helvetica", "bold");
@@ -894,7 +1493,10 @@ function gerarPDF(id) {
     y += 12;
 
     if (c.nomeFantasia) campo("NOME FANTASIA", c.nomeFantasia);
-    if (c.ieRg) campo("IE / RG", c.ieRg);
+    if (c.ieRg) {
+        const labelIeRg = normalizarTipo(c.tipo) === "Juridica" ? "INSCRIÇÃO ESTADUAL" : "IDENTIDADE";
+        campo(labelIeRg, c.ieRg);
+    }
     if (c.dataNascimento) {
         const labelData = normalizarTipo(c.tipo) === "Juridica" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
         campo(labelData, formatarDataBR(c.dataNascimento));
@@ -967,9 +1569,11 @@ function whatsapp(id) {
     if (telefone) telefone = "55" + telefone;
 
     const labelData = normalizarTipo(c.tipo) === "Juridica" ? "Data de abertura" : "Data de nascimento";
+    const labelIeRg = normalizarTipo(c.tipo) === "Juridica" ? "Inscrição estadual" : "Identidade";
 
     const mensagem = `Cadastro do cliente:
 
+Data do cadastro: ${c.data || "—"}
 Nome: ${c.nome}
 Tipo: ${tipoExibicao(c.tipo)}
 Nome fantasia: ${c.nomeFantasia || "—"}
@@ -978,7 +1582,7 @@ Endereço: ${c.endereco}, ${c.numero}
 CEP: ${c.cep}
 Bairro: ${c.bairro}
 CPF/CNPJ: ${c.cpfCnpj}
-IE/RG: ${c.ieRg || "—"}
+${labelIeRg}: ${c.ieRg || "—"}
 ${labelData}: ${c.dataNascimento ? formatarDataBR(c.dataNascimento) : "—"}
 Telefone: ${c.telefone}
 E-mail: ${c.email}`;
@@ -1019,7 +1623,7 @@ document.addEventListener("keydown", function(e) {
 });
 
 /* =========================================================
-   RELATÓRIO GERAL — FICHA COMPLETA DE CADA CLIENTE
+   RELATÓRIO GERAL
 ========================================================= */
 function relatorioGeral() {
     if (!clientes.length) {
@@ -1076,9 +1680,27 @@ function relatorioGeral() {
         y += 12;
 
         const tipoNorm = normalizarTipo(c.tipo);
+
+        if (c.data) {
+            doc.setFillColor(240, 253, 244);
+            doc.roundedRect(MARGIN, y - 3, PAGE_W - MARGIN * 2, 7, 1.5, 1.5, "F");
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8);
+            doc.setTextColor(5, 150, 105);
+            doc.text("CADASTRADO EM:", MARGIN + 3, y + 2);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.setTextColor(15, 23, 42);
+            doc.text(String(c.data), MARGIN + 35, y + 2);
+            y += 9;
+        }
+
         campoDuplo("TIPO", tipoExibicao(c.tipo), "CPF / CNPJ", c.cpfCnpj);
         if (c.nomeFantasia) campoLinha("NOME FANTASIA", c.nomeFantasia);
-        if (c.ieRg) campoLinha("INSCRIÇÃO ESTADUAL / RG", c.ieRg);
+        if (c.ieRg) {
+            const lblIeRg = tipoNorm === "Juridica" ? "INSCRIÇÃO ESTADUAL" : "IDENTIDADE";
+            campoLinha(lblIeRg, c.ieRg);
+        }
         if (c.dataNascimento) {
             const lbl = tipoNorm === "Juridica" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
             campoLinha(lbl, formatarDataBR(c.dataNascimento));
@@ -1224,6 +1846,17 @@ function gerarRelatorioPorTipo() {
             doc.text(String(c.cpfCnpj || "—"), COLS[2].x, y);
             doc.text(String(c.telefone || "—"), COLS[3].x, y);
             y += 7;
+
+            if (c.data) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(7);
+                doc.setTextColor(100, 116, 139);
+                doc.text("Cadastrado em: " + c.data, COLS[0].x, y - 2);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9);
+                doc.setTextColor(15, 23, 42);
+                y += 3;
+            }
         });
     }
 
@@ -1259,7 +1892,7 @@ function gerarRelatorioPorTipo() {
 /* =========================================================
    INICIAR
 ========================================================= */
-carregarClientes();
+verificarSessao();
 </script>
 
 </body>
