@@ -1178,15 +1178,19 @@ function atualizarDashboard() {
     }
 
     // Gráfico por cidade (top 5)
-    const porCidade = {};
-    clientes.forEach(c => {
-        const cidade = String(c.cidade || "—").toUpperCase().trim();
-        if (!cidade) return;
-        porCidade[cidade] = (porCidade[cidade] || 0) + 1;
-    });
-    const cidadesOrdenadas = Object.entries(porCidade)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5);
+   // Gráfico por cidade (top 5) — agrupando por cidade + UF
+const porCidade = {};
+clientes.forEach(c => {
+    const cidade = String(c.cidade || "—").toUpperCase().trim();
+    const uf = String(c.uf || "").toUpperCase().trim();
+    if (!cidade) return;
+    // Chave única: "CIDADE/UF" (ou só cidade se UF vazia)
+    const chave = uf ? `${cidade} / ${uf}` : cidade;
+    porCidade[chave] = (porCidade[chave] || 0) + 1;
+});
+const cidadesOrdenadas = Object.entries(porCidade)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
 
     const graficoPorCidade = document.getElementById("graficoPorCidade");
     if (cidadesOrdenadas.length === 0) {
