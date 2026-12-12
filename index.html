@@ -213,6 +213,32 @@
             box-shadow: 0 0 0 4px rgba(15, 23, 42, .06);
         }
 
+        input:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        input.invalido {
+            border-color: var(--danger);
+            background: #fef2f2;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, .1);
+        }
+
+        .msg-erro {
+            color: var(--danger);
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            display: none;
+        }
+
+        .msg-erro.ativa {
+            display: block;
+        }
+
         .btn {
             width: 100%;
             padding: 15px;
@@ -240,26 +266,92 @@
             transform: scale(.98);
         }
 
+        /* =========================================================
+           BOTÃO PDF — com animações
+        ========================================================= */
         .btn-pdf {
             background: #475569;
             color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all .3s cubic-bezier(.4, 0, .2, 1);
+            animation: pulsar 2.5s ease-in-out infinite;
         }
 
         .btn-pdf:hover {
             background: #334155;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(71, 85, 105, .2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(71, 85, 105, .3);
+            animation: none;
         }
 
-        .btn-whatsapp {
-            background: var(--accent);
-            color: white;
+        .btn-pdf:active {
+            transform: translateY(0) scale(.98);
+            box-shadow: 0 2px 8px rgba(71, 85, 105, .2);
         }
 
-        .btn-whatsapp:hover {
-            background: #059669;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, .2);
+        /* Brilho passando ao passar o mouse */
+        .btn-pdf::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(255, 255, 255, .25),
+                    transparent);
+            transition: left .6s ease;
+            pointer-events: none;
+        }
+
+        .btn-pdf:hover::before {
+            left: 100%;
+        }
+
+        /* Pulso suave contínuo */
+        @keyframes pulsar {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(71, 85, 105, .4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(71, 85, 105, 0);
+            }
+        }
+
+        /* Ícone gira levemente no hover */
+        .btn-pdf svg {
+            transition: transform .4s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .btn-pdf:hover svg {
+            transform: rotate(-8deg) scale(1.1);
+        }
+
+        /* Estado "gerando" — spinner */
+        .btn-pdf.gerando {
+            pointer-events: none;
+            opacity: .85;
+            animation: none;
+        }
+
+        .btn-pdf.gerando svg {
+            display: none;
+        }
+
+        .btn-pdf.gerando::after {
+            content: "";
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255, 255, 255, .3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
         }
 
         .btn-limpar {
@@ -350,15 +442,11 @@
             }
         }
 
-        .btn-pdf-whats {
-            background: linear-gradient(135deg, #475569, #10b981);
-            color: white;
-        }
-
-        .btn-pdf-whats:hover {
-            background: linear-gradient(135deg, #334155, #059669);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, .25);
+        .btn-pdf:disabled {
+            cursor: wait;
+            opacity: .7;
+            animation: none;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -408,8 +496,9 @@
                         <input id="nomeFantasia" placeholder="Opcional">
                     </div>
                     <div class="campo">
-                        <label>CPF/CNPJ</label>
-                        <input id="cpfCnpj" placeholder="Digite CPF ou CNPJ">
+                        <label>CPF/CNPJ <span class="req">*</span></label>
+                        <input id="cpfCnpj" placeholder="Escolha o tipo primeiro">
+                        <div class="msg-erro" id="erroCpfCnpj">Documento inválido</div>
                     </div>
                     <div class="campo">
                         <label>INSCRIÇÃO ESTADUAL/RG <span class="req">*</span></label>
@@ -487,19 +576,75 @@
 
     <script>
         const URL_API = "https://script.google.com/macros/s/AKfycbxTvEztA7S67jYCbdD8RtIra06zVpeEL3hfWyi_-UOTLwf-5s61Ha6QxQv0XIFmwywwGA/exec";
-
         const WHATSAPP_DESTINO = "5588981762208";
 
         let idCadastroAtual = null;
         let dadosSalvosString = "";
+        let dataCadastroServidor = null;
+        let dataCadastroFormatadaServidor = null;
+        let processando = false;
 
-        /* MÁSCARAS */
+        /* =========================================================
+           MÁSCARAS
+        ========================================================= */
         function mascaraCep(v) { v = v.replace(/\D/g, "").slice(0, 8); return v.replace(/^(\d{5})(\d)/, "$1-$2"); }
         function mascaraCnpj(v) { v = v.replace(/\D/g, "").slice(0, 14); return v.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2"); }
         function mascaraCpf(v) { v = v.replace(/\D/g, "").slice(0, 11); return v.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1-$2"); }
         function mascaraTelefone(v) { v = v.replace(/\D/g, "").slice(0, 11); if (v.length <= 10) return v.replace(/^(\d{2})(\d{4})(\d)/, "($1) $2-$3"); return v.replace(/^(\d{2})(\d{5})(\d)/, "($1) $2-$3"); }
 
-        /* FORMATAÇÃO DE DATA */
+        /* =========================================================
+           VALIDAÇÃO REAL DE CPF
+        ========================================================= */
+        function validarCpf(cpf) {
+            cpf = String(cpf || "").replace(/\D/g, "");
+            if (cpf.length !== 11) return false;
+            if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+            let soma = 0;
+            for (let i = 0; i < 9; i++) soma += parseInt(cpf[i]) * (10 - i);
+            let resto = (soma * 10) % 11;
+            if (resto === 10) resto = 0;
+            if (resto !== parseInt(cpf[9])) return false;
+
+            soma = 0;
+            for (let i = 0; i < 10; i++) soma += parseInt(cpf[i]) * (11 - i);
+            resto = (soma * 10) % 11;
+            if (resto === 10) resto = 0;
+            if (resto !== parseInt(cpf[10])) return false;
+
+            return true;
+        }
+
+        /* =========================================================
+           VALIDAÇÃO REAL DE CNPJ
+        ========================================================= */
+        function validarCnpj(cnpj) {
+            cnpj = String(cnpj || "").replace(/\D/g, "");
+            if (cnpj.length !== 14) return false;
+            if (/^(\d)\1{13}$/.test(cnpj)) return false;
+
+            const calcDigito = (base) => {
+                const pesos = base.length === 12
+                    ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+                    : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+                let soma = 0;
+                for (let i = 0; i < base.length; i++) soma += parseInt(base[i]) * pesos[i];
+                const resto = soma % 11;
+                return resto < 2 ? 0 : 11 - resto;
+            };
+
+            const dig1 = calcDigito(cnpj.substring(0, 12));
+            if (dig1 !== parseInt(cnpj[12])) return false;
+
+            const dig2 = calcDigito(cnpj.substring(0, 13));
+            if (dig2 !== parseInt(cnpj[13])) return false;
+
+            return true;
+        }
+
+        /* =========================================================
+           DATA
+        ========================================================= */
         function formatarDataBR(iso) {
             if (!iso) return "";
             const partes = String(iso).split("-");
@@ -509,7 +654,9 @@
 
         const CAMPOS = ["nome", "tipo", "nomeFantasia", "cidade", "uf", "endereco", "numero", "complemento", "cep", "bairro", "cpfCnpj", "ieRg", "dataNascimento", "telefone", "email"];
 
-        /* LABEL CONDICIONAL DA DATA */
+        /* =========================================================
+           LABEL CONDICIONAL DA DATA
+        ========================================================= */
         function atualizarLabelData(tipo) {
             const label = document.getElementById("labelData");
             const input = document.getElementById("dataNascimento");
@@ -526,7 +673,9 @@
             atualizarLabelData(e.target.value);
         });
 
-        /* EVENTOS DOS CAMPOS — apenas invalidam o cache de "já salvo" */
+        /* =========================================================
+           EVENTOS DOS CAMPOS — invalidam o cache de "já salvo"
+        ========================================================= */
         CAMPOS.forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -534,16 +683,116 @@
             el.addEventListener("change", () => { idCadastroAtual = null; });
         });
 
-        /* MÁSCARAS NOS INPUTS */
+        /* =========================================================
+           MÁSCARAS SIMPLES (CEP e TELEFONE)
+        ========================================================= */
         document.getElementById("cep").addEventListener("input", e => e.target.value = mascaraCep(e.target.value));
         document.getElementById("telefone").addEventListener("input", e => e.target.value = mascaraTelefone(e.target.value));
-        document.getElementById("cpfCnpj").addEventListener("input", e => {
+
+        /* =========================================================
+           CPF/CNPJ — máscara + controle conforme tipo
+        ========================================================= */
+        const inputCpfCnpj = document.getElementById("cpfCnpj");
+        const erroCpfCnpj = document.getElementById("erroCpfCnpj");
+
+        function marcarInvalido(mostrar, mensagem) {
+            if (mostrar) {
+                inputCpfCnpj.classList.add("invalido");
+                erroCpfCnpj.classList.add("ativa");
+                erroCpfCnpj.textContent = mensagem || "Documento inválido";
+            } else {
+                inputCpfCnpj.classList.remove("invalido");
+                erroCpfCnpj.classList.remove("ativa");
+                erroCpfCnpj.textContent = "Documento inválido";
+            }
+        }
+
+        function atualizarCampoCpfCnpj() {
             const tipo = document.getElementById("tipo").value;
-            if (tipo === "Jurídica") e.target.value = mascaraCnpj(e.target.value);
-            else if (tipo === "Física") e.target.value = mascaraCpf(e.target.value);
+
+            if (!tipo) {
+                inputCpfCnpj.disabled = true;
+                inputCpfCnpj.value = "";
+                inputCpfCnpj.placeholder = "Escolha o tipo primeiro";
+                inputCpfCnpj.maxLength = 0;
+            } else if (tipo === "Física") {
+                inputCpfCnpj.disabled = false;
+                inputCpfCnpj.placeholder = "000.000.000-00";
+                inputCpfCnpj.maxLength = 14;
+                if (inputCpfCnpj.value.replace(/\D/g, "").length > 11) inputCpfCnpj.value = "";
+                inputCpfCnpj.value = mascaraCpf(inputCpfCnpj.value);
+            } else if (tipo === "Jurídica") {
+                inputCpfCnpj.disabled = false;
+                inputCpfCnpj.placeholder = "00.000.000/0000-00";
+                inputCpfCnpj.maxLength = 18;
+                const digitos = inputCpfCnpj.value.replace(/\D/g, "");
+                if (digitos.length > 0 && digitos.length <= 11) inputCpfCnpj.value = "";
+                inputCpfCnpj.value = mascaraCnpj(inputCpfCnpj.value);
+            }
+            idCadastroAtual = null;
+            marcarInvalido(false);
+        }
+
+        document.getElementById("tipo").addEventListener("change", atualizarCampoCpfCnpj);
+
+        // Máscara dinâmica + busca automática de CNPJ
+        inputCpfCnpj.addEventListener("input", e => {
+            marcarInvalido(false);
+            const tipo = document.getElementById("tipo").value;
+            if (tipo === "Física") {
+                e.target.value = mascaraCpf(e.target.value);
+            } else if (tipo === "Jurídica") {
+                e.target.value = mascaraCnpj(e.target.value);
+                if (e.target.value.replace(/\D/g, "").length === 14) {
+                    buscarCnpj(e.target.value);
+                }
+            } else {
+                e.target.value = "";
+            }
         });
 
-        /* BUSCA CEP */
+        // Validação no blur — valida + consulta duplicidade
+        inputCpfCnpj.addEventListener("blur", async e => {
+            const tipo = document.getElementById("tipo").value;
+            const valor = e.target.value.trim();
+            if (!valor) { marcarInvalido(false); return; }
+
+            const invalido =
+                (tipo === "Física" && !validarCpf(valor)) ||
+                (tipo === "Jurídica" && !validarCnpj(valor));
+
+            if (invalido) {
+                marcarInvalido(true, "Documento inválido");
+                return;
+            }
+
+            // ← NOVO: consulta duplicidade antes de clicar no botão
+            const dup = await verificarDocumentoNoBanco(valor, tipo);
+            if (dup && dup.existe) {
+                marcarInvalido(true, `Já cadastrado como "${dup.cliente.nome}"`);
+            } else {
+                marcarInvalido(false);
+            }
+        });
+
+        atualizarCampoCpfCnpj();
+
+        /* =========================================================
+           VERIFICA DUPLICIDADE NO BANCO (CPF/CNPJ)
+        ========================================================= */
+        async function verificarDocumentoNoBanco(doc, tipo) {
+            try {
+                const resp = await fetch(`${URL_API}?acao=verificarDocumento&doc=${encodeURIComponent(doc)}&tipo=${encodeURIComponent(tipo)}`);
+                const json = await resp.json();
+                return json;
+            } catch (e) {
+                return { existe: false };
+            }
+        }
+
+        /* =========================================================
+           BUSCA CEP
+        ========================================================= */
         async function buscarCep(cep) {
             const limpo = cep.replace(/\D/g, "");
             if (limpo.length !== 8) return;
@@ -562,7 +811,9 @@
         document.getElementById("cep").addEventListener("blur", (e) => buscarCep(e.target.value));
         document.getElementById("cep").addEventListener("input", e => { if (e.target.value.replace(/\D/g, "").length === 8) buscarCep(e.target.value); });
 
-        /* BUSCA CNPJ — PREENCHE AUTOMATICAMENTE (SOBRESCREVENDO) */
+        /* =========================================================
+           BUSCA CNPJ
+        ========================================================= */
         async function buscarCnpj(cnpj) {
             const limpo = cnpj.replace(/\D/g, "");
             if (limpo.length !== 14) return;
@@ -573,10 +824,7 @@
 
             try {
                 const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${limpo}`);
-                if (!resp.ok) {
-                    alert("CNPJ não encontrado na base da Receita. Confira o número.");
-                    return;
-                }
+                if (!resp.ok) return;
                 const dados = await resp.json();
 
                 const set = (id, valor) => {
@@ -608,20 +856,14 @@
 
             } catch (e) {
                 console.warn("Erro ao buscar CNPJ:", e);
-                alert("Não foi possível consultar o CNPJ agora. Verifique sua conexão.");
             } finally {
                 if (carregando) carregando.style.display = "none";
             }
         }
 
-        document.getElementById("cpfCnpj").addEventListener("blur", (e) => buscarCnpj(e.target.value));
-        document.getElementById("cpfCnpj").addEventListener("input", e => {
-            if (e.target.value.replace(/\D/g, "").length === 14 && document.getElementById("tipo").value === "Jurídica") {
-                buscarCnpj(e.target.value);
-            }
-        });
-
-        /* PEGAR DADOS */
+        /* =========================================================
+           PEGAR DADOS
+        ========================================================= */
         function pegarDados() {
             return {
                 nome: document.getElementById("nome").value.trim().toUpperCase(),
@@ -642,7 +884,9 @@
             };
         }
 
-        /* VERIFICA SE O ID AINDA EXISTE NO BANCO */
+        /* =========================================================
+           VERIFICA SE O ID AINDA EXISTE NO BANCO
+        ========================================================= */
         async function checarSeExisteNoBanco(id) {
             if (!id) return false;
             try {
@@ -654,10 +898,39 @@
             }
         }
 
-        /* VALIDA E SALVA */
+        /* =========================================================
+           VALIDA E SALVA
+        ========================================================= */
         async function validarESalvar(dados) {
-            if (!dados.nome || !dados.tipo || !dados.ieRg || !dados.cidade) {
+            if (!dados.nome || !dados.tipo || !dados.ieRg || !dados.cidade || !dados.cpfCnpj) {
                 alert("Por favor, preencha todos os campos obrigatórios (*) antes de continuar.");
+                return false;
+            }
+
+            const doc = String(dados.cpfCnpj || "").replace(/\D/g, "");
+            if (dados.tipo === "FÍSICA") {
+                if (doc.length !== 11 || !validarCpf(doc)) {
+                    marcarInvalido(true, "CPF inválido");
+                    document.getElementById("cpfCnpj").focus();
+                    alert("CPF inválido. Confira os números digitados.");
+                    return false;
+                }
+            } else if (dados.tipo === "JURÍDICA") {
+                if (doc.length !== 14 || !validarCnpj(doc)) {
+                    marcarInvalido(true, "CNPJ inválido");
+                    document.getElementById("cpfCnpj").focus();
+                    alert("CNPJ inválido. Confira os números digitados.");
+                    return false;
+                }
+            }
+            marcarInvalido(false);
+
+            // ← NOVO: verifica duplicidade ANTES do POST (dá alerta explícito)
+            const dup = await verificarDocumentoNoBanco(dados.cpfCnpj, dados.tipo);
+            if (dup && dup.existe) {
+                marcarInvalido(true, `Já cadastrado como "${dup.cliente.nome}"`);
+                alert(`Este ${dados.tipo === "FÍSICA" ? "CPF" : "CNPJ"} já está cadastrado como "${dup.cliente.nome}".\n\nO PDF não será gerado.`);
+                document.getElementById("cpfCnpj").focus();
                 return false;
             }
 
@@ -684,6 +957,16 @@
                 idCadastroAtual = resultado.id;
                 dadosSalvosString = dadosString;
 
+                if (resultado.dataCadastro) {
+                    dataCadastroServidor = new Date(resultado.dataCadastro);
+                } else {
+                    dataCadastroServidor = new Date();
+                }
+
+                if (resultado.dataCadastroFormatada) {
+                    dataCadastroFormatadaServidor = resultado.dataCadastroFormatada;
+                }
+
                 return true;
             } catch (erro) {
                 alert("Erro ao salvar cadastro:\n\n" + erro.message);
@@ -693,100 +976,130 @@
             }
         }
 
-/* BOTÃO ÚNICO: GERAR PDF + WHATSAPP */
+        /* =========================================================
+           BOTÃO ÚNICO: GERAR PDF + WHATSAPP
+        ========================================================= */
+        async function salvarGerarPDFeWhatsApp() {
+            // Trava 1: se já está processando, ignora o clique
+            if (processando) return;
+            processando = true;
 
-async function salvarGerarPDFeWhatsApp() {
-    const c = pegarDados();
-    const salvou = await validarESalvar(c);
-    if (!salvou) return;
+            const botao = document.querySelector(".btn-pdf");
+            botao.classList.add("gerando");
+            botao.disabled = true; // ← Trava 2: desabilita nativamente o botão
 
-    const { jsPDF } = window.jspdf;
-    if (!jsPDF) { alert("Biblioteca jsPDF não carregada."); return; }
+            try {
+                const c = pegarDados();
+                const salvou = await validarESalvar(c);
+                if (!salvou) return;
 
-    const doc = new jsPDF({ unit: "mm", format: "a4" });
-    const PAGE_W = 210, MARGIN = 20;
-    let y = 25;
+                const { jsPDF } = window.jspdf;
+                if (!jsPDF) { alert("Biblioteca jsPDF não carregada."); return; }
 
-    doc.setFillColor(15, 23, 42); doc.rect(0, 0, PAGE_W, 32, "F");
-    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18);
-    doc.text("CADASTRO DE CLIENTE", PAGE_W / 2, 18, { align: "center" });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(180, 190, 210);
-    doc.text("DOCUMENTO GERADO AUTOMATICAMENTE", PAGE_W / 2, 25, { align: "center" });
+                const dataCadastro = dataCadastroServidor || new Date();
+                const dataHoraCadastroBR = dataCadastroFormatadaServidor
+                    ? dataCadastroFormatadaServidor
+                    : dataCadastro.toLocaleString("pt-BR");
 
-    y = 45;
-    doc.setTextColor(15, 23, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text("DADOS DO CLIENTE", MARGIN, y); y += 2;
-    doc.setDrawColor(16, 185, 129); doc.setLineWidth(0.8); doc.line(MARGIN, y, MARGIN + 40, y); y += 8;
+                const doc = new jsPDF({ unit: "mm", format: "a4" });
+                const PAGE_W = 210, MARGIN = 20;
+                let y = 25;
 
-    function campo(label, valor, destaque = false) {
-        doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
-        doc.text(label, MARGIN, y);
-        doc.setFont("helvetica", destaque ? "bold" : "normal"); doc.setFontSize(destaque ? 12 : 10); doc.setTextColor(15, 23, 42);
-        const texto = String(valor || "—").toUpperCase(); const maxWidth = PAGE_W - MARGIN * 2;
-        const linhas = doc.splitTextToSize(texto, maxWidth);
-        linhas.forEach((linha, i) => { doc.text(linha, MARGIN, y + 5 + (i * 5)); });
-        y += 12 + (linhas.length - 1) * 5;
-    }
+                doc.setFillColor(15, 23, 42); doc.rect(0, 0, PAGE_W, 32, "F");
+                doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18);
+                doc.text("CADASTRO DE CLIENTE", PAGE_W / 2, 18, { align: "center" });
+                doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(180, 190, 210);
+                doc.text("DOCUMENTO GERADO AUTOMATICAMENTE", PAGE_W / 2, 25, { align: "center" });
 
-    campo("NOME / RAZÃO SOCIAL", c.nome, true);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
-    doc.text("TIPO", MARGIN, y); doc.text("CPF / CNPJ", MARGIN + 80, y);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
-    doc.text(String(c.tipo || "—").toUpperCase(), MARGIN, y + 5);
-    doc.text(String(c.cpfCnpj || "—").toUpperCase(), MARGIN + 80, y + 5);
-    y += 12;
+                y = 45;
 
-    if (c.nomeFantasia) campo("NOME FANTASIA", c.nomeFantasia);
-    if (c.ieRg) campo("INSCRIÇÃO ESTADUAL/RG", c.ieRg);
-    if (c.dataNascimento) {
-        const labelData = c.tipo === "JURÍDICA" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
-        campo(labelData, formatarDataBR(c.dataNascimento));
-    }
-    y += 3;
+                doc.setFillColor(240, 253, 244);
+                doc.roundedRect(MARGIN, y - 5, PAGE_W - MARGIN * 2, 14, 2, 2, "F");
+                doc.setDrawColor(16, 185, 129);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(MARGIN, y - 5, PAGE_W - MARGIN * 2, 14, 2, 2, "S");
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9);
+                doc.setTextColor(5, 150, 105);
+                doc.text("DATA DO CADASTRO:", MARGIN + 5, y + 4);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+                doc.text(dataHoraCadastroBR, MARGIN + 50, y + 4);
+                y += 18;
 
-    doc.setTextColor(15, 23, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text("ENDEREÇO", MARGIN, y); y += 2;
-    doc.setDrawColor(16, 185, 129); doc.setLineWidth(0.8); doc.line(MARGIN, y, MARGIN + 40, y); y += 8;
+                doc.setTextColor(15, 23, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+                doc.text("DADOS DO CLIENTE", MARGIN, y); y += 2;
+                doc.setDrawColor(16, 185, 129); doc.setLineWidth(0.8); doc.line(MARGIN, y, MARGIN + 40, y); y += 8;
 
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
-    doc.text("CEP", MARGIN, y); doc.text("BAIRRO", MARGIN + 60, y);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
-    doc.text(String(c.cep || "—").toUpperCase(), MARGIN, y + 5);
-    doc.text(String(c.bairro || "—").toUpperCase(), MARGIN + 60, y + 5);
-    y += 12;
+                function campo(label, valor, destaque = false) {
+                    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+                    doc.text(label, MARGIN, y);
+                    doc.setFont("helvetica", destaque ? "bold" : "normal"); doc.setFontSize(destaque ? 12 : 10); doc.setTextColor(15, 23, 42);
+                    const texto = String(valor || "—").toUpperCase(); const maxWidth = PAGE_W - MARGIN * 2;
+                    const linhas = doc.splitTextToSize(texto, maxWidth);
+                    linhas.forEach((linha, i) => { doc.text(linha, MARGIN, y + 5 + (i * 5)); });
+                    y += 12 + (linhas.length - 1) * 5;
+                }
 
-    if (c.endereco) campo("ENDEREÇO", c.endereco + (c.numero ? `, ${c.numero}` : ""));
-    if (c.complemento) campo("COMPLEMENTO", c.complemento);
+                campo("NOME / RAZÃO SOCIAL", c.nome, true);
+                doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+                doc.text("TIPO", MARGIN, y); doc.text("CPF / CNPJ", MARGIN + 80, y);
+                doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+                doc.text(String(c.tipo || "—").toUpperCase(), MARGIN, y + 5);
+                doc.text(String(c.cpfCnpj || "—").toUpperCase(), MARGIN + 80, y + 5);
+                y += 12;
 
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
-    doc.text("CIDADE", MARGIN, y); doc.text("UF", MARGIN + 120, y);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
-    doc.text(String(c.cidade || "—").toUpperCase(), MARGIN, y + 5);
-    doc.text(String(c.uf || "—").toUpperCase(), MARGIN + 120, y + 5);
-    y += 15;
+                if (c.nomeFantasia) campo("NOME FANTASIA", c.nomeFantasia);
+                if (c.ieRg) campo("INSCRIÇÃO ESTADUAL/RG", c.ieRg);
+                if (c.dataNascimento) {
+                    const labelData = c.tipo === "JURÍDICA" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
+                    campo(labelData, formatarDataBR(c.dataNascimento));
+                }
+                y += 3;
 
-    doc.setTextColor(15, 23, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text("CONTATO", MARGIN, y); y += 2;
-    doc.setDrawColor(16, 185, 129); doc.setLineWidth(0.8); doc.line(MARGIN, y, MARGIN + 40, y); y += 8;
+                doc.setTextColor(15, 23, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+                doc.text("ENDEREÇO", MARGIN, y); y += 2;
+                doc.setDrawColor(16, 185, 129); doc.setLineWidth(0.8); doc.line(MARGIN, y, MARGIN + 40, y); y += 8;
 
-    if (c.telefone) campo("TELEFONE", c.telefone);
-    if (c.email) campo("E-MAIL", c.email.toLowerCase());
+                doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+                doc.text("CEP", MARGIN, y); doc.text("BAIRRO", MARGIN + 60, y);
+                doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+                doc.text(String(c.cep || "—").toUpperCase(), MARGIN, y + 5);
+                doc.text(String(c.bairro || "—").toUpperCase(), MARGIN + 60, y + 5);
+                y += 12;
 
-    const footerY = 280;
-    doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3); doc.line(MARGIN, footerY - 4, PAGE_W - MARGIN, footerY - 4);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
-    doc.text("GERADO EM: " + new Date().toLocaleString("pt-BR"), MARGIN, footerY);
-    doc.text("PÁGINA 1 DE 1", PAGE_W - MARGIN, footerY, { align: "right" });
+                if (c.endereco) campo("ENDEREÇO", c.endereco + (c.numero ? `, ${c.numero}` : ""));
+                if (c.complemento) campo("COMPLEMENTO", c.complemento);
 
-    // 1) Salva/baixa o PDF
-    const nomeArquivo = "Cadastro_" + (c.nome || "cliente").replace(/[^\w\s-]/gi, "").replace(/\s+/g, "_").substring(0, 40) + ".pdf";
-    doc.save(nomeArquivo);
+                doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100, 116, 139);
+                doc.text("CIDADE", MARGIN, y); doc.text("UF", MARGIN + 120, y);
+                doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+                doc.text(String(c.cidade || "—").toUpperCase(), MARGIN, y + 5);
+                doc.text(String(c.uf || "—").toUpperCase(), MARGIN + 120, y + 5);
+                y += 15;
 
-    // 2) Monta mensagem do WhatsApp
-    const labelData = c.tipo === "JURÍDICA" ? "DATA DE ABERTURA" : "DATA DE NASCIMENTO";
+                doc.setTextColor(15, 23, 42); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+                doc.text("CONTATO", MARGIN, y); y += 2;
+                doc.setDrawColor(16, 185, 129); doc.setLineWidth(0.8); doc.line(MARGIN, y, MARGIN + 40, y); y += 8;
 
-    const mensagem = `*CADASTRO DO CLIENTE*
+                if (c.telefone) campo("TELEFONE", c.telefone);
+                if (c.email) campo("E-MAIL", c.email.toLowerCase());
 
+                const footerY = 280;
+                doc.setDrawColor(226, 232, 240); doc.setLineWidth(0.3); doc.line(MARGIN, footerY - 4, PAGE_W - MARGIN, footerY - 4);
+                doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(148, 163, 184);
+                doc.text("GERADO EM: " + new Date().toLocaleString("pt-BR"), MARGIN, footerY);
+                doc.text("PÁGINA 1 DE 1", PAGE_W - MARGIN, footerY, { align: "right" });
+
+                const nomeArquivo = "Cadastro_" + (c.nome || "cliente").replace(/[^\w\s-]/gi, "").replace(/\s+/g, "_").substring(0, 40) + ".pdf";
+                doc.save(nomeArquivo);
+
+                const labelData = c.tipo === "JURÍDICA" ? "DATA DE ABERTURA" : "DATA DE NASCIMENTO";
+
+                const mensagem = `*CADASTRO DO CLIENTE*
+
+*DATA DO CADASTRO:* ${dataHoraCadastroBR}
 *NOME:* ${c.nome}
 *TIPO:* ${c.tipo}
 *NOME FANTASIA:* ${c.nomeFantasia || "—"}
@@ -803,31 +1116,40 @@ async function salvarGerarPDFeWhatsApp() {
 
 📎 _O PDF foi baixado. Anexe-o nesta conversa._`;
 
-    // 3) Abre WhatsApp após pequeno delay (para garantir que o download iniciou)
-    setTimeout(() => {
-        window.open("https://wa.me/" + WHATSAPP_DESTINO + "?text=" + encodeURIComponent(mensagem), "_blank");
-    }, 800);
-}
+                setTimeout(() => {
+                    window.open("https://wa.me/" + WHATSAPP_DESTINO + "?text=" + encodeURIComponent(mensagem), "_blank");
+                }, 800);
+            } finally {
+                botao.classList.remove("gerando");
+                botao.disabled = false;
+                processando = false;
+            }
+        }
 
-
-
-
-        /* LIMPAR */
+        /* =========================================================
+           LIMPAR
+        ========================================================= */
         function limparFormulario() {
             const temAlgo = CAMPOS.some(id => { const el = document.getElementById(id); return el && String(el.value).trim(); });
             if (temAlgo && !confirm("Tem certeza que deseja limpar todos os campos?")) return;
             document.getElementById("formCadastro").reset();
             idCadastroAtual = null;
+            dadosSalvosString = "";
+            dataCadastroServidor = null;
+            dataCadastroFormatadaServidor = null;
             atualizarLabelData("");
+            atualizarCampoCpfCnpj();
+            marcarInvalido(false);
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
-        /* INICIAR — sempre começa com o formulário limpo */
+        /* =========================================================
+           INICIAR
+        ========================================================= */
         (function iniciar() {
-            // Remove qualquer rascunho antigo que possa ter ficado salvo de versões anteriores
             try { localStorage.removeItem("rascunho_cliente_v1"); } catch (e) { }
-
             atualizarLabelData("");
+            atualizarCampoCpfCnpj();
         })();
     </script>
 </body>
