@@ -500,10 +500,11 @@
                         <input id="cpfCnpj" placeholder="Escolha o tipo primeiro">
                         <div class="msg-erro" id="erroCpfCnpj">Documento inválido</div>
                     </div>
+
                     <div class="campo">
-                        <label>INSCRIÇÃO ESTADUAL/RG <span class="req">*</span></label>
-                        <input id="ieRg" placeholder="Inscrição estadual ou RG" required>
-                    </div>
+                    <label id="labelIeRg">INSCRIÇÃO ESTADUAL/RG <span class="req">*</span></label>
+                    <input id="ieRg" placeholder="Inscrição estadual ou RG" required>
+                     </div>
 
                     <div class="campo">
                         <label id="labelData">DATA DE NASCIMENTO</label>
@@ -669,11 +670,12 @@
             }
         }
 
-        document.getElementById("tipo").addEventListener("change", (e) => {
+            document.getElementById("tipo").addEventListener("change", (e) => {
             atualizarLabelData(e.target.value);
+            atualizarLabelIeRg(e.target.value);
         });
 
-        /* =========================================================
+                /* =========================================================
            EVENTOS DOS CAMPOS — invalidam o cache de "já salvo"
         ========================================================= */
         CAMPOS.forEach(id => {
@@ -694,6 +696,25 @@
         ========================================================= */
         const inputCpfCnpj = document.getElementById("cpfCnpj");
         const erroCpfCnpj = document.getElementById("erroCpfCnpj");
+
+
+        function atualizarLabelIeRg(tipo) {
+            const label = document.getElementById("labelIeRg");
+            const input = document.getElementById("ieRg");
+
+            if (tipo === "Física") {
+                label.innerHTML = 'IDENTIDADE <span class="req">*</span>';
+                input.placeholder = "Número do RG";
+            } else if (tipo === "Jurídica") {
+                label.innerHTML = 'INSCRIÇÃO ESTADUAL <span class="req">*</span>';
+                input.placeholder = "Inscrição estadual";
+            } else {
+                // Tipo não escolhido
+                label.innerHTML = 'INSCRIÇÃO ESTADUAL/RG <span class="req">*</span>';
+                input.placeholder = "Inscrição estadual ou RG";
+            }
+        }
+
 
         function marcarInvalido(mostrar, mensagem) {
             if (mostrar) {
@@ -1051,7 +1072,10 @@
                 y += 12;
 
                 if (c.nomeFantasia) campo("NOME FANTASIA", c.nomeFantasia);
-                if (c.ieRg) campo("INSCRIÇÃO ESTADUAL/RG", c.ieRg);
+                if (c.ieRg) {
+                const labelIeRgPDF = c.tipo === "JURÍDICA" ? "INSCRIÇÃO ESTADUAL" : "IDENTIDADE";
+                campo(labelIeRgPDF, c.ieRg);
+                  }
                 if (c.dataNascimento) {
                     const labelData = c.tipo === "JURÍDICA" ? "DATA DE ABERTURA / SITUAÇÃO CADASTRAL" : "DATA DE NASCIMENTO";
                     campo(labelData, formatarDataBR(c.dataNascimento));
@@ -1109,7 +1133,7 @@
 *CEP:* ${c.cep}
 *BAIRRO:* ${c.bairro}
 *CPF/CNPJ:* ${c.cpfCnpj}
-*INSCRIÇÃO ESTADUAL/RG:* ${c.ieRg || "—"}
+*${c.tipo === "JURÍDICA" ? "INSCRIÇÃO ESTADUAL" : "IDENTIDADE"}:* ${c.ieRg || "—"}
 *${labelData}:* ${c.dataNascimento ? formatarDataBR(c.dataNascimento) : "—"}
 *TELEFONE:* ${c.telefone}
 *E-MAIL:* ${c.email}
@@ -1138,6 +1162,7 @@
             dataCadastroServidor = null;
             dataCadastroFormatadaServidor = null;
             atualizarLabelData("");
+            atualizarLabelIeRg("");
             atualizarCampoCpfCnpj();
             marcarInvalido(false);
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1146,11 +1171,13 @@
         /* =========================================================
            INICIAR
         ========================================================= */
-        (function iniciar() {
+       (function iniciar() {
             try { localStorage.removeItem("rascunho_cliente_v1"); } catch (e) { }
             atualizarLabelData("");
+            atualizarLabelIeRg("");
             atualizarCampoCpfCnpj();
         })();
+
     </script>
 </body>
 
